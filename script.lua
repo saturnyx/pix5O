@@ -7,7 +7,8 @@
 --   display.get_cell(row, col)         -> color name
 --   display.fill(color)                fill the whole 7x7 grid
 --   display.clear()                    fill with "Midnight"
---   display.set_text(text, color)      set the bar text + color
+--   display.set_text(text, color)      set the bar text; color paints
+--                                      the bar's background (text stays cream)
 --   display.get_text()                 -> text, color name
 --   colors: "Midnight", "Navy", "SlatePurple", "DustyRose", "Terracotta", "Orange", "Peach", "Cream" (case-insensitive)
 --
@@ -50,4 +51,4 @@ if flash > 0 then
 else
 	message = DEFAULT_MESSAGE
 end
-display.set_text(message or DEFAULT_MESSAGE, "Midnight")
+display.set_text(message or DEFAULT_MESSAGE, "Navy")

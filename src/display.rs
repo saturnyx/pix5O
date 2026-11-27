@@ -156,7 +156,7 @@ fn draw_grid(display: &DisplayState, layout: &Layout) {
 }
 
 fn draw_text_bar(display: &DisplayState, layout: &Layout, bar: &TextBar, scroll: &mut f32) {
-    let (string, color) = &display.text;
+    let (string, bg_color) = &display.text;
     let dims = display.text_dims();
     let width = dims.width;
     if width > bar.size.x - 2.0 * MARGIN {
@@ -175,7 +175,9 @@ fn draw_text_bar(display: &DisplayState, layout: &Layout, bar: &TextBar, scroll:
         render_target: Some(bar.target.clone()),
         ..Default::default()
     });
-    clear_background(palette::hex(palette::BG));
+    // The bar's background is the color chosen in display.text; the
+    // text itself is always cream.
+    clear_background(bg_color.color());
     draw_text(
         string,
         text_x(*scroll, width, bar.size.x),
@@ -184,7 +186,7 @@ fn draw_text_bar(display: &DisplayState, layout: &Layout, bar: &TextBar, scroll:
         // height, so solve for the baseline that centers that span.
         bar.size.y / 2.0 - dims.height / 2.0 + dims.offset_y,
         TEXT_SIZE,
-        color.text_color(),
+        palette::hex(palette::CREAM),
     );
     set_default_camera();
 

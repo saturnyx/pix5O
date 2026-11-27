@@ -77,16 +77,6 @@ impl Colors {
             _ => None,
         }
     }
-
-    /// Text sits on the Midnight background and needs contrast, so
-    /// Midnight text renders cream (the palette's lightest tone)
-    /// instead of the background color.
-    pub fn text_color(self) -> Color {
-        match self {
-            Colors::Midnight => hex(CREAM),
-            other => other.color(),
-        }
-    }
 }
 
 #[cfg(test)]

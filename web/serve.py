@@ -6,9 +6,9 @@ how a game script is chosen on web; so any request that misses a real
 file and names no file at all is answered with index.html, and
 main.js reads the script name from the URL the browser shows.
 
-It also proxies /proxy/<name> to the repo's game scripts: Codeberg
-sends no CORS header on its raw endpoints, so the browser cannot fetch
-them itself, but a server-side request has no such restriction.
+It also proxies /proxy/<name> to the repo's game scripts: GitHub's raw
+endpoint already sends CORS headers, so this is only a fallback for
+hosts that do not.
 
 Usage: python3 web/serve.py DIST [PORT]
 """
@@ -21,7 +21,7 @@ from pathlib import Path
 dist = Path(sys.argv[1] if len(sys.argv) > 1 else "dist").resolve()
 port = int(sys.argv[2]) if len(sys.argv) > 2 else 8000
 
-GAMES_RAW = "https://codeberg.org/saturnyx/pix5O/raw/branch/master/games"
+GAMES_RAW = "https://raw.githubusercontent.com/saturnyx/pix5O/master/games"
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):

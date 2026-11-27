@@ -30,13 +30,14 @@ const DEFAULT_SCRIPT: &str = "script.lua";
 #[cfg(target_arch = "wasm32")]
 const EMBEDDED_SCRIPT: &str = include_str!("../script.lua");
 
-/// Base URL of the game scripts on the repo's API, used on web to
-/// fetch a script by name: `domain.com/pix5O/snake` in the browser
-/// address bar fetches `<API>/games/snake.lua` at startup. The API
-/// route negotiates CORS (the plain `/raw/branch/...` endpoint does
-/// not, so browsers block it from other origins).
+/// Base URL of the game scripts in the repo, used on web to fetch a
+/// script by name: `domain.com/pix5O/snake` in the browser address
+/// bar fetches `<RAW>/<name>.lua` at startup. GitHub's raw endpoint
+/// sends `Access-Control-Allow-Origin: *`, so browsers may fetch it
+/// from any origin.
 #[cfg(target_arch = "wasm32")]
-const GAMES_API_BASE: &str = "https://codeberg.org/api/v1/repos/saturnyx/pix5O/raw";
+const GAMES_RAW_BASE: &str =
+    "https://raw.githubusercontent.com/saturnyx/pix5O/master/games";
 
 /// Web-only bridge to the JS loader.
 #[cfg(target_arch = "wasm32")]
@@ -58,10 +59,10 @@ pub mod web {
         Some(String::from_utf8_lossy(&buf[..len as usize]).into_owned())
     }
 
-    /// API URL of one of the repo's game scripts, fetched with
+    /// Raw URL of one of the repo's game scripts, fetched with
     /// `macroquad::file::load_string` (an XHR through gl.js).
     pub fn raw_url(name: &str) -> String {
-        format!("{}/games/{}.lua?ref=master", super::GAMES_API_BASE, name)
+        format!("{}/{}.lua", super::GAMES_RAW_BASE, name)
     }
 
     /// gl.js plugin bookkeeping: the version its check expects next to

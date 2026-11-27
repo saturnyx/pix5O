@@ -95,4 +95,4 @@ local cursor_color = math.floor(t / 15) % 2 == 0 and "Cream" or "Orange"
 display.set_cell(cursor[1], cursor[2], cursor_color)
 
 local bar_bg = bar_color == 0 and "Midnight" or PALETTE[bar_color]
-display.set_text(string.format("PIX5O  cursor %d,%d", cursor[1], cursor[2]), bar_bg)
+display.set_text(string.format("PIX5O                      Press E to select game script"), bar_bg)

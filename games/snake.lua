@@ -152,11 +152,12 @@ else
 	local food_color = math.floor(t / 8) % 2 == 0 and "Terracotta" or "Orange"
 	display.set_cell(food[1], food[2], food_color)
 
-	-- Snake with a tail-to-head gradient.
+	-- Snake with a tail-to-head gradient: the head (i = 1) gets the
+	-- brightest color, the tail the darkest.
 	local n = #snake
 	for i, s in ipairs(snake) do
 		local idx = 1 + math.floor((i - 1) / math.max(n - 1, 1) * (#GRADIENT - 1))
-		display.set_cell(s[1], s[2], GRADIENT[idx])
+		display.set_cell(s[1], s[2], GRADIENT[#GRADIENT + 1 - idx])
 	end
 
 	-- Bar reflects the game state.

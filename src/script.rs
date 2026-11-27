@@ -310,7 +310,7 @@ mod tests {
     }
 
     /// The shipped demo script must run cleanly for many frames,
-    /// including input latching and game restarts.
+    /// including input latching.
     #[test]
     fn default_script_runs_cleanly_for_many_frames() {
         let source = fs::read_to_string(DEFAULT_SCRIPT).expect("script.lua exists");

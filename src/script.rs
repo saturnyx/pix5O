@@ -1,8 +1,8 @@
 //! Luau scripting bridge.
 //!
 //! Owns the game state and exposes it to a Luau script — `script.lua`
-//! by default, or a file chosen via the OS dialog (E key) — through
-//! two global tables:
+//! by default, or on native a file chosen via the OS dialog (E key) —
+//! through two global tables:
 //!
 //! - `display` writes to the [`DisplayState`] the renderer reads.
 //! - `interact` reads-and-resets ("takes") the [`InteractState`] flags
@@ -13,6 +13,7 @@
 //! values in its own globals.
 
 use std::cell::{Ref, RefCell, RefMut};
+#[cfg(not(target_arch = "wasm32"))]
 use std::fs;
 use std::rc::Rc;
 
@@ -24,11 +25,63 @@ use crate::palette::Colors;
 
 const DEFAULT_SCRIPT: &str = "script.lua";
 
+/// On web there is no filesystem, so the script is embedded at build
+/// time instead of read from disk.
+#[cfg(target_arch = "wasm32")]
+const EMBEDDED_SCRIPT: &str = include_str!("../script.lua");
+
+/// Base URL of the game scripts on the repo's API, used on web to
+/// fetch a script by name: `domain.com/pix5O/snake` in the browser
+/// address bar fetches `<API>/games/snake.lua` at startup. The API
+/// route negotiates CORS (the plain `/raw/branch/...` endpoint does
+/// not, so browsers block it from other origins).
+#[cfg(target_arch = "wasm32")]
+const GAMES_API_BASE: &str = "https://codeberg.org/api/v1/repos/saturnyx/pix5O/raw";
+
+/// Web-only bridge to the JS loader.
+#[cfg(target_arch = "wasm32")]
+pub mod web {
+    // Page path segment naming a game script, if any: `domain.com/pix5O/snake`
+    // yields `Some("snake")`. Answered by a JS plugin in `web/main.js`.
+    #[link(wasm_import_module = "env")]
+    unsafe extern "C" {
+        fn pix50_page_script_name(ptr: *mut u8, max_len: i32) -> i32;
+    }
+
+    pub fn page_script_name() -> Option<String> {
+        let mut buf = [0u8; 128];
+        let len =
+            unsafe { pix50_page_script_name(buf.as_mut_ptr(), buf.len() as i32) };
+        if len <= 0 {
+            return None;
+        }
+        Some(String::from_utf8_lossy(&buf[..len as usize]).into_owned())
+    }
+
+    /// API URL of one of the repo's game scripts, fetched with
+    /// `macroquad::file::load_string` (an XHR through gl.js).
+    pub fn raw_url(name: &str) -> String {
+        format!("{}/games/{}.lua?ref=master", super::GAMES_API_BASE, name)
+    }
+
+    /// gl.js plugin bookkeeping: the version its check expects next to
+    /// `name`/`version` in web/main.js.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn pix50_web_crate_version() -> i32 {
+        1
+    }
+}
+
 pub struct ScriptHost {
     lua: Lua,
-    /// File the script is (re)loaded from each frame; "script.lua" by
-    /// default, replaceable at runtime via the OS file dialog (E key).
+    /// Native: file the script is (re)loaded from each frame,
+    /// "script.lua" by default, replaceable at runtime via the OS file
+    /// dialog (E key). Web: (name, source) of a script fetched from
+    /// the repo at startup, or None to run the embedded `script.lua`.
+    #[cfg(not(target_arch = "wasm32"))]
     script_path: String,
+    #[cfg(target_arch = "wasm32")]
+    script: Option<(String, String)>,
     display: Rc<RefCell<DisplayState>>,
     interact: Rc<RefCell<InteractState>>,
     /// Last script error, kept so the console is only spammed when the
@@ -43,7 +96,10 @@ impl ScriptHost {
         let lua = Self::fresh_lua(&display, &interact);
         Self {
             lua,
+            #[cfg(not(target_arch = "wasm32"))]
             script_path: DEFAULT_SCRIPT.to_string(),
+            #[cfg(target_arch = "wasm32")]
+            script: None,
             display,
             interact,
             last_error: None,
@@ -52,7 +108,9 @@ impl ScriptHost {
 
     /// Open an OS file dialog and, if a file is picked, switch to it.
     /// The Lua state is rebuilt so the new script starts with clean
-    /// globals. Blocks until the dialog closes.
+    /// globals. Blocks until the dialog closes. Native only: web has
+    /// no file picker.
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn pick_script(&mut self) {
         if let Some(path) = rfd::FileDialog::new()
             .set_title("Select script")
@@ -65,6 +123,15 @@ impl ScriptHost {
         }
     }
 
+    /// Switch to a script fetched from the repo (web only). The Lua
+    /// state is rebuilt so the new script starts with clean globals.
+    #[cfg(target_arch = "wasm32")]
+    pub fn set_script(&mut self, name: &str, source: String) {
+        self.lua = Self::fresh_lua(&self.display, &self.interact);
+        self.script = Some((name.to_string(), source));
+        self.last_error = None;
+    }
+
     /// Input polling mutates `InteractState` outside of the script.
     pub fn interact_mut(&mut self) -> RefMut<'_, InteractState> {
         self.interact.borrow_mut()
@@ -75,13 +142,22 @@ impl ScriptHost {
         self.display.borrow()
     }
 
-    /// Load and execute the script file once. A missing file is fine
+    /// Load and execute the script once. On native it is re-read from
+    /// disk every frame, so edits hot-reload; on web it is the script
+    /// fetched at startup, or the embedded copy. A missing file is fine
     /// (the display just keeps its current state); a broken script
     /// reports once per distinct error.
     pub fn run(&mut self) {
+        #[cfg(target_arch = "wasm32")]
+        let (path, source) = match &self.script {
+            Some((name, source)) => (name.clone(), source.clone()),
+            None => (DEFAULT_SCRIPT.to_string(), EMBEDDED_SCRIPT.to_string()),
+        };
+        #[cfg(not(target_arch = "wasm32"))]
         let Ok(source) = fs::read_to_string(&self.script_path) else {
             return;
         };
+        #[cfg(not(target_arch = "wasm32"))]
         let path = self.script_path.clone();
         match self.lua.load(&source).set_name(path).exec() {
             Ok(()) => self.last_error = None,

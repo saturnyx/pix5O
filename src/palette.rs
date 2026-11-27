@@ -43,4 +43,28 @@ impl Colors {
             other => other.color(),
         }
     }
+
+    /// Name of this color, as accepted by `Colors::from_name` (and
+    /// therefore by the scripting API).
+    pub fn name(self) -> &'static str {
+        match self {
+            Colors::Blank => "Blank",
+            Colors::Red => "Red",
+            Colors::Yellow => "Yellow",
+            Colors::Blue => "Blue",
+            Colors::Green => "Green",
+        }
+    }
+
+    /// Parse a color name as written in a script. Case-insensitive.
+    pub fn from_name(name: &str) -> Option<Self> {
+        match name.to_ascii_lowercase().as_str() {
+            "blank" => Some(Colors::Blank),
+            "red" => Some(Colors::Red),
+            "yellow" => Some(Colors::Yellow),
+            "blue" => Some(Colors::Blue),
+            "green" => Some(Colors::Green),
+            _ => None,
+        }
+    }
 }

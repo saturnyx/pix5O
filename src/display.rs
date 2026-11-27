@@ -16,7 +16,7 @@ pub const MARGIN: f32 = 20.0;
 pub const CELL_PAD: f32 = 10.0;
 
 /// Font size of the status text (logical px).
-pub const TEXT_SIZE: f32 = 32.0;
+pub const TEXT_SIZE: f32 = 30.0;
 
 /// Horizontal text scroll speed in logical px/second; multiplied by
 /// frame time so the speed is framerate-independent.

@@ -53,4 +53,31 @@ impl InteractState {
             }
         }
     }
+
+    /// Read one cell's interaction flag and reset it to false.
+    pub fn take_cell(&mut self, row: usize, col: usize) -> bool {
+        self.grid
+            .get_mut(row)
+            .and_then(|r| r.get_mut(col))
+            .map(std::mem::take)
+            .unwrap_or(false)
+    }
+
+    /// Read the text-bar interaction flag and reset it to false.
+    pub fn take_text(&mut self) -> bool {
+        std::mem::take(&mut self.text)
+    }
+
+    /// Read one WASD key's interaction flag and reset it to false.
+    /// Returns None for unknown key names.
+    pub fn take_key(&mut self, key: &str) -> Option<bool> {
+        let flag = match key {
+            "w" | "W" => &mut self.w,
+            "a" | "A" => &mut self.a,
+            "s" | "S" => &mut self.s,
+            "d" | "D" => &mut self.d,
+            _ => return None,
+        };
+        Some(std::mem::take(flag))
+    }
 }

@@ -1,0 +1,50 @@
+# Deploy the web build to Codeberg Pages.
+#
+# Pushing to this repo's `pages` branch publishes it at
+# https://saturnyx.codeberg.page/pix5O/ (see
+# https://docs.codeberg.org/codeberg-pages/). Game URLs like
+# /pix5O/snake work through the 404.html copy of index.html, which the
+# Pages server serves (with a 404 status) for unknown paths; the app
+# then reads the script name from the URL.
+#
+# Requires a repository secret PAGES_TOKEN: a Codeberg access token
+# (Settings -> Applications, "repository write" scope) so CI may push
+# to the pages branch.
+
+on:
+  push:
+    branches: [master]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install wasm target
+        run: rustup target add wasm32-unknown-unknown
+
+      - name: Build wasm
+        run: cargo build --release --target wasm32-unknown-unknown
+
+      - name: Assemble site
+        run: |
+          mkdir deploy
+          cp web/index.html deploy/index.html
+          cp web/index.html deploy/404.html
+          cp web/main.js web/gl.js deploy/
+          cp target/wasm32-unknown-unknown/release/pix5O.wasm deploy/
+
+      - name: Push to pages branch
+        env:
+          TOKEN: ${{ secrets.PAGES_TOKEN }}
+        run: |
+          git config user.name "pix5O CI"
+          git config user.email "noreply@codeberg.org"
+          git checkout --orphan site
+          git rm -rf --quiet .
+          cp -a deploy/. .
+          git add -A
+          git commit -m "deploy ${GITHUB_SHA:0:7}"
+          git push "https://pix5o-ci:${TOKEN}@codeberg.org/saturnyx/pix5O.git" \
+            site:pages --force

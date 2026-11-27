@@ -36,7 +36,11 @@ if [[ ${flags[*]:-} == *--release* ]]; then profile=release; fi
 wasm="target/wasm32-unknown-unknown/$profile/pix5O.wasm"
 rm -rf dist
 mkdir dist
-cp web/index.html web/gl.js web/main.js dist/
+cp web/index.html dist/index.html
+# Unknown paths on Codeberg Pages are answered with 404.html; the copy
+# of index.html there is what makes /<script-name> URLs boot the app.
+cp web/index.html dist/404.html
+cp web/main.js web/gl.js dist/
 cp "$wasm" dist/pix5O.wasm
 echo "built dist/ ($(du -h dist/pix5O.wasm | cut -f1) wasm)"
 

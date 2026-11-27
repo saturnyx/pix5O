@@ -106,7 +106,7 @@ impl ScriptHost {
                 "clear",
                 lua.create_function(move |_, ()| {
                     let mut d = d.borrow_mut();
-                    d.grid = [[Colors::Blank; GRID]; GRID];
+                    d.grid = [[Colors::Midnight; GRID]; GRID];
                     Ok(())
                 })
                 .expect("clear binds statically"),
@@ -253,19 +253,19 @@ mod tests {
         let mut host = ScriptHost::new();
         host.exec(
             r#"
-            display.fill("Red")
-            display.set_cell(2, 3, "Green")
-            display.set_text("hi", "Yellow")
+            display.fill("Terracotta")
+            display.set_cell(2, 3, "Peach")
+            display.set_text("hi", "Orange")
             "#,
         )
         .unwrap();
 
         let d = host.display();
-        assert!(matches!(d.grid[0][0], Colors::Red));
-        assert!(matches!(d.grid[2][3], Colors::Green));
-        assert!(matches!(d.grid[0][1], Colors::Red));
+        assert!(matches!(d.grid[0][0], Colors::Terracotta));
+        assert!(matches!(d.grid[2][3], Colors::Peach));
+        assert!(matches!(d.grid[0][1], Colors::Terracotta));
         assert_eq!(d.text.0, "hi");
-        assert_eq!(d.text.1.name(), "Yellow");
+        assert_eq!(d.text.1.name(), "Orange");
     }
 
     #[test]
@@ -308,7 +308,7 @@ mod tests {
             .exec("display.set_cell(0, 0, \"Purple\")")
             .is_err());
         assert!(host.exec("display.set_cell(9, 0, \"Red\")").is_err());
-        // Bad args must not corrupt state: the grid stays Blank.
-        assert!(matches!(host.display().grid[0][0], Colors::Blank));
+        // Bad args must not corrupt state: the grid stays Midnight.
+        assert!(matches!(host.display().grid[0][0], Colors::Midnight));
     }
 }

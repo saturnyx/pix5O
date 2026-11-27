@@ -30,8 +30,8 @@ pub struct DisplayState {
 impl DisplayState {
     pub fn new() -> Self {
         Self {
-            grid: [[Colors::Blank; GRID]; GRID],
-            text: ("PIX5O".to_string(), Colors::Blank),
+            grid: [[Colors::Midnight; GRID]; GRID],
+            text: ("PIX5O".to_string(), Colors::Midnight),
         }
     }
 

@@ -6,10 +6,10 @@
 --   display.set_cell(row, col, color)  0-based indices
 --   display.get_cell(row, col)         -> color name
 --   display.fill(color)                fill the whole 7x7 grid
---   display.clear()                    fill with "Blank"
+--   display.clear()                    fill with "Midnight"
 --   display.set_text(text, color)      set the bar text + color
 --   display.get_text()                 -> text, color name
---   colors: "Blank", "Red", "Yellow", "Blue", "Green" (case-insensitive)
+--   colors: "Midnight", "Navy", "SlatePurple", "DustyRose", "Terracotta", "Orange", "Peach", "Cream" (case-insensitive)
 --
 -- interact — reads-and-resets latched input (each flag returns true once):
 --   interact.take_cell(row, col) -> bool   was that cell clicked?
@@ -21,11 +21,11 @@ local DEFAULT_MESSAGE = "Click cells or press WASD (W/A/S fill, D clears)"
 
 -- Fill the grid with the key's color; D clears.
 if interact.take_key("w") then
-	display.fill("Green")
+	display.fill("Orange")
 elseif interact.take_key("a") then
-	display.fill("Blue")
+	display.fill("Navy")
 elseif interact.take_key("s") then
-	display.fill("Red")
+	display.fill("DustyRose")
 elseif interact.take_key("d") then
 	display.clear()
 end
@@ -34,7 +34,7 @@ end
 for row = 0, 6 do
 	for col = 0, 6 do
 		if interact.take_cell(row, col) then
-			display.set_cell(row, col, "Green")
+			display.set_cell(row, col, "Peach")
 		end
 	end
 end
@@ -50,4 +50,4 @@ if flash > 0 then
 else
 	message = DEFAULT_MESSAGE
 end
-display.set_text(message or DEFAULT_MESSAGE, "Blank")
+display.set_text(message or DEFAULT_MESSAGE, "Midnight")

@@ -14,33 +14,30 @@ pub fn hex(color: u32) -> Color {
     Color::from_hex(color)
 }
 
+/// All eight SLSO8 colors, named after the colors themselves.
 #[derive(Clone, Copy)]
 pub enum Colors {
-    Blank,
-    Red,
-    Yellow,
-    Blue,
-    Green,
+    Midnight,
+    Navy,
+    SlatePurple,
+    DustyRose,
+    Terracotta,
+    Orange,
+    Peach,
+    Cream,
 }
 
 impl Colors {
     pub fn color(self) -> Color {
         match self {
-            Colors::Blank => hex(BG),
-            Colors::Red => hex(TERRACOTTA),
-            Colors::Yellow => hex(ORANGE),
-            Colors::Blue => hex(NAVY),
-            Colors::Green => hex(DUSTY_ROSE),
-        }
-    }
-
-    /// Text sits on the background and needs more contrast than cells,
-    /// so blank text renders cream (the palette's lightest tone)
-    /// instead of the background color.
-    pub fn text_color(self) -> Color {
-        match self {
-            Colors::Blank => hex(CREAM),
-            other => other.color(),
+            Colors::Midnight => hex(BG),
+            Colors::Navy => hex(NAVY),
+            Colors::SlatePurple => hex(SLATE_PURPLE),
+            Colors::DustyRose => hex(DUSTY_ROSE),
+            Colors::Terracotta => hex(TERRACOTTA),
+            Colors::Orange => hex(ORANGE),
+            Colors::Peach => hex(PEACH),
+            Colors::Cream => hex(CREAM),
         }
     }
 
@@ -48,23 +45,76 @@ impl Colors {
     /// therefore by the scripting API).
     pub fn name(self) -> &'static str {
         match self {
-            Colors::Blank => "Blank",
-            Colors::Red => "Red",
-            Colors::Yellow => "Yellow",
-            Colors::Blue => "Blue",
-            Colors::Green => "Green",
+            Colors::Midnight => "Midnight",
+            Colors::Navy => "Navy",
+            Colors::SlatePurple => "SlatePurple",
+            Colors::DustyRose => "DustyRose",
+            Colors::Terracotta => "Terracotta",
+            Colors::Orange => "Orange",
+            Colors::Peach => "Peach",
+            Colors::Cream => "Cream",
         }
     }
 
-    /// Parse a color name as written in a script. Case-insensitive.
+    /// Parse a color name as written in a script. Case-insensitive and
+    /// ignores spaces/underscores, so "slate purple", "SlatePurple"
+    /// and "slate_purple" all match. Unknown names return None.
     pub fn from_name(name: &str) -> Option<Self> {
-        match name.to_ascii_lowercase().as_str() {
-            "blank" => Some(Colors::Blank),
-            "red" => Some(Colors::Red),
-            "yellow" => Some(Colors::Yellow),
-            "blue" => Some(Colors::Blue),
-            "green" => Some(Colors::Green),
+        let key: String = name
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric())
+            .collect::<String>()
+            .to_ascii_lowercase();
+        match key.as_str() {
+            "midnight" => Some(Colors::Midnight),
+            "navy" => Some(Colors::Navy),
+            "slatepurple" => Some(Colors::SlatePurple),
+            "dustyrose" => Some(Colors::DustyRose),
+            "terracotta" => Some(Colors::Terracotta),
+            "orange" => Some(Colors::Orange),
+            "peach" => Some(Colors::Peach),
+            "cream" => Some(Colors::Cream),
             _ => None,
         }
+    }
+
+    /// Text sits on the Midnight background and needs contrast, so
+    /// Midnight text renders cream (the palette's lightest tone)
+    /// instead of the background color.
+    pub fn text_color(self) -> Color {
+        match self {
+            Colors::Midnight => hex(CREAM),
+            other => other.color(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn names_round_trip() {
+        for name in [
+            "Midnight",
+            "Navy",
+            "slate purple",
+            "DustyRose",
+            "TERRACOTTA",
+            "orange",
+            "peach",
+            "cream",
+        ] {
+            let c = Colors::from_name(name).unwrap_or_else(|| panic!("{name}"));
+            assert_eq!(c.name().to_ascii_lowercase(), {
+                let k: String = name
+                    .chars()
+                    .filter(|c| c.is_ascii_alphanumeric())
+                    .collect::<String>()
+                    .to_ascii_lowercase();
+                k
+            });
+        }
+        assert!(Colors::from_name("Purple").is_none());
     }
 }

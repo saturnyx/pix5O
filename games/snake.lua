@@ -59,22 +59,14 @@ for key, d in pairs(DIRECTIONS) do
 	end
 end
 
--- Clicks: while dead, anywhere restarts; while playing, clicking a cell
--- teleports the food there; clicking the bar pauses/resumes/starts.
-local food_moved_to
+-- Clicks: while dead, anywhere restarts; while playing they do nothing
+-- (but must still be consumed). Clicking the bar pauses/resumes/starts.
 for row = 0, 6 do
 	for col = 0, 6 do
-		if interact.take_cell(row, col) then
-			if not alive then
-				new_game()
-			elseif started then
-				food_moved_to = { row, col }
-			end
+		if interact.take_cell(row, col) and not alive then
+			new_game()
 		end
 	end
-end
-if food_moved_to then
-	food = food_moved_to
 end
 
 if interact.take_text() then

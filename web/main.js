@@ -1,11 +1,22 @@
 "use strict";
 
-// Game script name encoded in the page URL: the last non-empty path
-// segment, unless it looks like the page itself
-// (e.g. domain.com/pix5O/snake -> "snake", domain.com/pix5O/ -> "").
+// The app is mounted at <site>/pix5O/ (project pages always include
+// the repo name, on saturnyx.github.io and custom domains alike);
+// any path after that names a game script:
+//   /pix5O/        -> ""      (embedded script.lua, no fetch)
+//   /pix5O/snake   -> "snake" (games/snake.lua from the repo)
+var APP_PATH = "/pix5O";
+
 function page_script_name() {
-    var segments = window.location.pathname.split("/").filter(Boolean);
-    var last = segments[segments.length - 1];
+    var path = window.location.pathname;
+    if (path === APP_PATH || !path.startsWith(APP_PATH + "/")) {
+        return "";
+    }
+    var last = path
+        .slice(APP_PATH.length + 1)
+        .split("/")
+        .filter(Boolean)
+        .pop();
     if (last === undefined || /\.(html?|js|wasm)$/i.test(last)) {
         return "";
     }

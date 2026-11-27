@@ -308,4 +308,61 @@ mod tests {
         // Bad args must not corrupt state: the grid stays Midnight.
         assert!(matches!(host.display().grid[0][0], Colors::Midnight));
     }
+
+    /// The shipped demo script must run cleanly for many frames,
+    /// including input latching and game restarts.
+    #[test]
+    fn default_script_runs_cleanly_for_many_frames() {
+        let source = fs::read_to_string(DEFAULT_SCRIPT).expect("script.lua exists");
+        let mut host = ScriptHost::new();
+        for frame in 0..300 {
+            {
+                let mut i = host.interact_mut();
+                // Move and paint over the run so clicks, keys, and the
+                // bar all get exercised.
+                if frame % 40 == 0 {
+                    i.d = true;
+                }
+                if frame == 150 {
+                    i.grid[3][3] = true;
+                    i.text = true;
+                }
+                if frame % 7 == 0 {
+                    i.grid[2][5] = true;
+                }
+            }
+            host.exec(&source)
+                .unwrap_or_else(|e| panic!("frame {frame}: {e}"));
+        }
+        // The demo state must exist after all that.
+        assert_ne!(
+            host.lua.globals().get::<Value>("cursor").unwrap(),
+            Value::Nil
+        );
+    }
+
+    /// WASD must map to absolute screen directions: D = one column
+    /// right, W = one row up, for the cursor.
+    #[test]
+    fn wasd_moves_in_absolute_screen_directions() {
+        use luaur::Table;
+
+        let source = fs::read_to_string(DEFAULT_SCRIPT).expect("script.lua exists");
+        let mut host = ScriptHost::new();
+
+        let cursor = |host: &ScriptHost| {
+            let cursor = host.lua.globals().get::<Table>("cursor").unwrap();
+            (cursor.get::<i64>(1).unwrap(), cursor.get::<i64>(2).unwrap())
+        };
+
+        // D = right one column.
+        host.interact_mut().d = true;
+        host.exec(&source).unwrap();
+        assert_eq!(cursor(&host), (3, 4));
+
+        // W = up one row, regardless of which way we just moved.
+        host.interact_mut().w = true;
+        host.exec(&source).unwrap();
+        assert_eq!(cursor(&host), (2, 4));
+    }
 }

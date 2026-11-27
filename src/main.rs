@@ -10,7 +10,7 @@ use script::ScriptHost;
 
 fn window_conf() -> Conf {
     Conf {
-        window_title: "Snake".to_owned(),
+        window_title: "PIX5O".to_owned(),
         window_width: 500,
         window_height: 500,
         window_resizable: false,

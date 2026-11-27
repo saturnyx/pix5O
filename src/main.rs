@@ -26,7 +26,7 @@ async fn main() {
     let mut scroll = bar.width();
 
     loop {
-        clear_background(palette::hex(palette::BG));
+        clear_background(palette::bg());
 
         host.interact_mut().poll(&layout);
         if is_key_pressed(KeyCode::E) {

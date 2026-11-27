@@ -14,6 +14,11 @@ pub fn hex(color: u32) -> Color {
     Color::from_hex(color)
 }
 
+/// The window background color.
+pub fn bg() -> Color {
+    hex(BG)
+}
+
 /// All eight SLSO8 colors, named after the colors themselves.
 #[derive(Clone, Copy)]
 pub enum Colors {

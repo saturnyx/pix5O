@@ -27,17 +27,15 @@ impl InteractState {
     /// click, WASD keys on press.
     pub fn poll(&mut self, layout: &Layout) {
         if is_mouse_button_pressed(MouseButton::Left) {
-            let (mx, my) = mouse_position();
-            if let Some((row, col)) = layout.cell_at(mx * layout.scale, my * layout.scale) {
+            // Mouse position is logical px; the layout works in device px.
+            let point = vec2(mouse_position().0, mouse_position().1) * layout.scale;
+            if let Some((row, col)) = layout.cell_at(point.x, point.y) {
                 self.grid[row][col] = true;
             }
 
             // The bar slot is the click target: one cell-slot tall, GRID
             // slots wide, directly below the grid.
-            let slot = layout.text_bar_slot();
-            let (sx, sy) = (slot.x / layout.scale, slot.y / layout.scale);
-            let (sw, sh) = (slot.w / layout.scale, slot.h / layout.scale);
-            if mx >= sx && mx <= sx + sw && my >= sy && my <= sy + sh {
+            if layout.text_bar_slot().contains(point) {
                 self.text = true;
             }
         }

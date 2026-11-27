@@ -1,6 +1,7 @@
 [package]
-name = "pix50"
+name = "pix5O"
 version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+macroquad = "0.4.16"

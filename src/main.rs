@@ -29,6 +29,9 @@ async fn main() {
         clear_background(palette::hex(palette::BG));
 
         host.interact_mut().poll(&layout);
+        if is_key_pressed(KeyCode::E) {
+            host.pick_script();
+        }
         host.run();
         display::draw(&host.display(), &layout, &bar, &mut scroll);
 

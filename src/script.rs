@@ -1,7 +1,8 @@
 //! Luau scripting bridge.
 //!
-//! Owns the game state and exposes it to a Luau script (`script.lua`)
-//! through two global tables:
+//! Owns the game state and exposes it to a Luau script — `script.lua`
+//! by default, or a file chosen via the OS dialog (E key) — through
+//! two global tables:
 //!
 //! - `display` writes to the [`DisplayState`] the renderer reads.
 //! - `interact` reads-and-resets ("takes") the [`InteractState`] flags
@@ -21,10 +22,13 @@ use crate::display::{DisplayState, GRID};
 use crate::interact::InteractState;
 use crate::palette::Colors;
 
-const SCRIPT_PATH: &str = "script.lua";
+const DEFAULT_SCRIPT: &str = "script.lua";
 
 pub struct ScriptHost {
     lua: Lua,
+    /// File the script is (re)loaded from each frame; "script.lua" by
+    /// default, replaceable at runtime via the OS file dialog (E key).
+    script_path: String,
     display: Rc<RefCell<DisplayState>>,
     interact: Rc<RefCell<InteractState>>,
     /// Last script error, kept so the console is only spammed when the
@@ -40,9 +44,28 @@ impl ScriptHost {
         Self::bind_api(&lua, &display, &interact);
         Self {
             lua,
+            script_path: DEFAULT_SCRIPT.to_string(),
             display,
             interact,
             last_error: None,
+        }
+    }
+
+    /// Open an OS file dialog and, if a file is picked, switch to it.
+    /// The Lua state is rebuilt so the new script starts with clean
+    /// globals. Blocks until the dialog closes.
+    pub fn pick_script(&mut self) {
+        if let Some(path) = rfd::FileDialog::new()
+            .set_title("Select script")
+            .add_filter("Luau script", &["lua"])
+            .pick_file()
+        {
+            let path = path.display().to_string();
+            let lua = Lua::new();
+            Self::bind_api(&lua, &self.display, &self.interact);
+            self.lua = lua;
+            self.script_path = path;
+            self.last_error = None;
         }
     }
 
@@ -197,10 +220,11 @@ impl ScriptHost {
     /// display just keeps its current state); a broken script reports
     /// once per distinct error.
     pub fn run(&mut self) {
-        let Ok(source) = fs::read_to_string(SCRIPT_PATH) else {
+        let Ok(source) = fs::read_to_string(&self.script_path) else {
             return;
         };
-        match self.lua.load(&source).set_name(SCRIPT_PATH).exec() {
+        let path = self.script_path.clone();
+        match self.lua.load(&source).set_name(path).exec() {
             Ok(()) => self.last_error = None,
             Err(e) => {
                 let msg = e.to_string();

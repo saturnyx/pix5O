@@ -5,4 +5,5 @@ edition = "2024"
 
 [dependencies]
 luaur = { version = "0.1.8", default-features = false }
+rfd = "0.15"
 macroquad = "0.4.16"

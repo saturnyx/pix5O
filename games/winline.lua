@@ -5,7 +5,7 @@
 -- Click the text bar to restart.
 
 SIZE = 7
-LINE_LENGTH = 5
+LINE_LENGTH = 4
 SPAWN_COUNT = 3
 
 BALL_COLORS = {

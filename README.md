@@ -28,21 +28,37 @@ On the web, loading games are much simpler. However, custom script-games cannot 
 ### Game URLS:
 
 Snake: https://saturnyx.dev/pix5O/snake
+
 128 (1024-inspired): https://saturnyx.dev/pix5O/128
+
 Winline (or Color Linez): https://saturnyx.dev/pix5O/winline
+
 Dino (Chrome offline dino game inspired): https://saturnyx.dev/pix5O/dino
+
 Bricks (Breakout-inspired): https://saturnyx.dev/pix5O/bricks
+
 Cross (Frogger-inspired): https://saturnyx.dev/pix5O/cross
+
 Echo (Simon-inspired): https://saturnyx.dev/pix5O/echo
+
 Flip (Lights Out-inspired): https://saturnyx.dev/pix5O/flip
+
 Rally (Pong-style): https://saturnyx.dev/pix5O/rally
+
 Stack (Tower-stacking game): https://saturnyx.dev/pix5O/stack
+
 Flap (Flappy-style): https://saturnyx.dev/pix5O/flap
+
 Tic (Tic-Tac-Toe): https://saturnyx.dev/pix5O/stack
+
 Blox (Falling-blocks puzzle): https://saturnyx.dev/pix5O/blox
+
 Match (Memory Pair game): https://saturnyx.dev/pix5O/match
+
 Cycle (Light-cycle duel): https://saturnyx.dev/pix5O/cycle
+
 Push (Sokoban): https://saturnyx.dev/pix5O/push
+
 Four (Connect Four): https://saturnyx.dev/pix5O/four
 
 ## License

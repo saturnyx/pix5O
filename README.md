@@ -1,6 +1,10 @@
 # PIX5O
 _pronounced "pix-five-O"_
 
+<div align="center">
+    <img src="demo.png">
+</div>
+
 ## What is PIX5O
 
 PIX5O is a 7x7 pixel fantasy console with text support. Inspired by [Color Linez](https://en.wikipedia.org/wiki/Color_Lines), a 9x9 puzzle game where you slide colored balls to form lines of 5+ matching colors before the board fills up. However, it is capable of running many more types of games in its 7x7 grid.
